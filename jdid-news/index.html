@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="jdid news by joy - آخر الأخبار والإعلانات" />
+  <title>jdid news | by joy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- شريط العاجل -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span class="urgent-badge">عاجل</span>
+      <p id="urgentText" class="urgent-text">جارٍ تحميل آخر الأخبار...</p>
+    </div>
+  </div>
+
+  <!-- الهيدر -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <p class="brand-kicker">منصة إخبارية خفيفة</p>
+        <h1 class="brand-title">
+          <span class="brand-name">jdid news</span>
+          <span class="brand-by">by joy</span>
+        </h1>
+        <p class="brand-tagline">آخر الأخبار في مكان واحد</p>
+      </div>
+      <div class="header-date">
+        <span class="date-label">اليوم</span>
+        <span id="todayDate" class="date-value">—</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+
+      <!-- قسم الإعلانات (يظهر فقط إذا وجدت إعلانات نشطة) -->
+      <section id="adsSection" class="section ads-section hidden" aria-labelledby="adsTitle">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">مختارات</p>
+            <h2 id="adsTitle" class="section-title">إعلانات</h2>
+          </div>
+        </div>
+        <div id="adsGrid" class="cards-grid ads-grid"></div>
+      </section>
+
+      <!-- قسم الأخبار -->
+      <section class="section news-section" aria-labelledby="newsTitle">
+        <div class="section-head section-head-news">
+          <div>
+            <p class="section-kicker">آخر المستجدات</p>
+            <h2 id="newsTitle" class="section-title">الأخبار</h2>
+          </div>
+          <p class="news-note">آخر 30 خبرًا</p>
+        </div>
+
+        <!-- أزرار التصنيفات -->
+        <div id="categoryFilters" class="filters" aria-label="تصنيفات الأخبار">
+          <button class="filter-btn active" data-category="all">الكل</button>
+        </div>
+
+        <!-- شبكة الأخبار -->
+        <div id="postsGrid" class="cards-grid posts-grid"></div>
+
+        <!-- رسالة عدم وجود نتائج -->
+        <p id="emptyState" class="empty-state hidden">لا توجد أخبار حالياً.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <h3 class="footer-title">jdid news <span>by joy</span></h3>
+        <p class="footer-text">أخبار مختصرة وواضحة، بتصميم خفيف وسهل القراءة.</p>
+      </div>
+
+      <div class="footer-contact">
+        <h4 class="footer-subtitle">تواصل</h4>
+        <div id="contactLinks" class="contact-links">
+          <!-- روابط التواصل تُضاف تلقائيًا -->
+        </div>
+        <p id="noContact" class="footer-muted hidden">لا توجد روابط تواصل حالياً.</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© <span id="footerYear"></span> jdid news</span>
+      <span class="footer-muted">by joy</span>
+    </div>
+  </footer>
+
+  <!-- Firebase SDK (Compat - يعمل بدون bundler) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="app.js"></script>
+</body>
+</html>
