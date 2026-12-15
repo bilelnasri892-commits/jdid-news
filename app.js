@@ -60,11 +60,12 @@
   }
 
   function normalizeUrl(url) {
-    const v = String(url || "").trim();
+    const v = String(url ?? "").trim();
     if (!v) return "";
     if (/^https?:\/\//i.test(v)) return v;
     if (/^mailto:/i.test(v) || /^tel:/i.test(v)) return v;
     if (/^data:image\//i.test(v)) return v;
+    if (/^(\/|\.\/|\.\.\/|blob:)/i.test(v)) return v;
     return "https://" + v.replace(/^\/+/, "");
   }
 
