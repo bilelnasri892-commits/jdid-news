@@ -234,6 +234,9 @@
         body: String(data.body || ""),
         category: String(data.category || "عام").trim() || "عام",
         imageUrl: String(data.imageUrl || "").trim(),
+        whatsapp: cleanWhatsapp(data.whatsapp),
+        phone: cleanPhone(data.phone),
+        facebook: String(data.facebook || "").trim(),
         urgent: Boolean(data.urgent),
         createdAt: data.createdAt || null
       });
@@ -373,6 +376,45 @@
         </div>`
       : "";
 
+    const contactButtons = [];
+
+    if (post && post.whatsapp) {
+      const wa = cleanWhatsapp(post.whatsapp);
+      if (wa) {
+        contactButtons.push(`
+          <a class="btn btn-contact solid" href="https://wa.me/${escapeHTML(wa)}" target="_blank" rel="noopener noreferrer" aria-label="واتساب">
+            ${whatsappIcon()}
+            <span>واتساب</span>
+          </a>
+        `);
+      }
+    }
+
+    if (post && post.phone) {
+      const phone = cleanPhone(post.phone);
+      if (phone) {
+        contactButtons.push(`
+          <a class="btn btn-contact" href="tel:${escapeHTML(phone)}" aria-label="اتصال">
+            ${phoneIcon()}
+            <span>اتصال</span>
+          </a>
+        `);
+      }
+    }
+
+    if (post && post.facebook && isValidHttpUrl(post.facebook)) {
+      contactButtons.push(`
+        <a class="btn btn-contact" href="${escapeHTML(normalizeUrl(post.facebook))}" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك">
+          ${facebookIcon()}
+          <span>فيسبوك</span>
+        </a>
+      `);
+    }
+
+    const contactHTML = contactButtons.length
+      ? `<div class="ad-contact">${contactButtons.join("")}</div>`
+      : "";
+
     return `
       <article class="card post-card" id="post-${escapeHTML(post.id)}">
         ${mediaHTML}
@@ -384,6 +426,7 @@
           </div>
           <h3 class="card-title">${safeTitle}</h3>
           <p class="card-text clamp-3">${safeBody}</p>
+          ${contactHTML}
           <div class="card-footer">
             <div class="card-actions">
               <button
@@ -702,3 +745,4 @@
     init();
   }
 })();
+```[cite: 4]
