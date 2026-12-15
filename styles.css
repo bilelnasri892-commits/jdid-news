@@ -248,8 +248,8 @@ body {
 
 .card-media {
   width: 100%;
-  height: 190px;
-  overflow: hidden;
+  height: auto;
+  overflow: visible;
   background-color: #f1f5f9;
   display: block;
   opacity: 1;
@@ -259,8 +259,8 @@ body {
 .card-media img,
 .post-image {
   width: 100%;
-  height: 190px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
   opacity: 1;
   visibility: visible;
