@@ -369,7 +369,7 @@
     const mediaHTML = image
       ? `
         <div class="card-media">
-          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="const wrap=this.closest('.card-media'); if(wrap){wrap.remove();} else {this.remove();}">
+          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="var w=this.closest('.card-media');if(w){w.remove();}else{this.remove();}">
         </div>`
       : "";
 
@@ -425,9 +425,8 @@
     const mediaHTML = image
       ? `
         <div class="card-media">
-          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="const wrap=this.closest('.card-media'); if(wrap){wrap.remove();} else {this.remove();}">
-        </div>
-      `
+          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="var w=this.closest('.card-media');if(w){w.remove();}else{this.remove();}">
+        </div>`
       : "";
 
     // أزرار التواصل (تظهر فقط حسب الحقول المتوفرة)
