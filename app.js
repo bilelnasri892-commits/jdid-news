@@ -27,17 +27,17 @@
   // 2) عناصر الصفحة
   // =========================
   const els = {
-    urgentText: document.getElementById("urgentText"),
-    todayDate: document.getElementById("todayDate"),
-    categoryFilters: document.getElementById("categoryFilters"),
-    postsGrid: document.getElementById("postsGrid"),
-    emptyState: document.getElementById("emptyState"),
-    adsSection: document.getElementById("adsSection"),
-    adsGrid: document.getElementById("adsGrid"),
-    contactLinks: document.getElementById("contactLinks"),
-    noContact: document.getElementById("noContact"),
-    footerYear: document.getElementById("footerYear")
-  };
+  urgentBanner: document.getElementById("urgentBanner"),
+  todayDate: document.getElementById("todayDate"),
+  categoryFilters: document.getElementById("categoryFilters"),
+  postsGrid: document.getElementById("postsGrid"),
+  emptyState: document.getElementById("emptyState"),
+  adsSection: document.getElementById("adsSection"),
+  adsGrid: document.getElementById("adsGrid"),
+  contactLinks: document.getElementById("contactLinks"),
+  noContact: document.getElementById("noContact"),
+  footerYear: document.getElementById("footerYear")
+};
 
   // =========================
   // 3) حالة بسيطة
@@ -317,7 +317,7 @@
   }
 
   function renderPosts() {
-    const posts = getFilteredPosts();
+    const posts = getFilteredPosts().filter((p) => !p.urgent);
 
     if (!posts.length) {
       els.postsGrid.innerHTML = "";
@@ -344,23 +344,14 @@
     const safeDate = escapeHTML(dateText);
     const postLink = getPostLink(post.id);
 
-    const mediaHTML = image
-      ? `
-        <div class="card-media">
-          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="this.parentElement.classList.add('no-image'); this.remove(); this.parentElement.innerHTML='<svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;><rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;2&quot;/><circle cx=&quot;8.5&quot; cy=&quot;8.5&quot; r=&quot;1.5&quot;/><path d=&quot;21 15l-5-5L5 21&quot;/></svg>';">
-        </div>
-      `
-      : `
-        <div class="card-media no-image" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-            <path d="M21 15l-5-5L5 21"></path>
-          </svg>
-        </div>
-      `;
-
-    return `
+   const mediaHTML = image
+  ? `
+    <div class="card-media">
+      <img src="${escapeHTML(image)}" alt="${escapeHTML(safeTitle)}" loading="lazy" onerror="this.parentElement.style.display='none'">
+    </div>`
+  : "";
+   
+   return `
       <article class="card post-card" id="post-${escapeHTML(post.id)}">
         ${mediaHTML}
         <div class="card-body">
