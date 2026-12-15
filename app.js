@@ -27,17 +27,18 @@
   // 2) عناصر الصفحة
   // =========================
   const els = {
-  urgentBanner: document.getElementById("urgentBanner"),
-  todayDate: document.getElementById("todayDate"),
-  categoryFilters: document.getElementById("categoryFilters"),
-  postsGrid: document.getElementById("postsGrid"),
-  emptyState: document.getElementById("emptyState"),
-  adsSection: document.getElementById("adsSection"),
-  adsGrid: document.getElementById("adsGrid"),
-  contactLinks: document.getElementById("contactLinks"),
-  noContact: document.getElementById("noContact"),
-  footerYear: document.getElementById("footerYear")
-};
+    urgentBanner: document.getElementById("urgentBanner"),
+    urgentText: document.getElementById("urgentText"),
+    todayDate: document.getElementById("todayDate"),
+    categoryFilters: document.getElementById("categoryFilters"),
+    postsGrid: document.getElementById("postsGrid"),
+    emptyState: document.getElementById("emptyState"),
+    adsSection: document.getElementById("adsSection"),
+    adsGrid: document.getElementById("adsGrid"),
+    contactLinks: document.getElementById("contactLinks"),
+    noContact: document.getElementById("noContact"),
+    footerYear: document.getElementById("footerYear")
+  };
 
   // =========================
   // 3) حالة بسيطة
@@ -63,6 +64,7 @@
     if (!v) return "";
     if (/^https?:\/\//i.test(v)) return v;
     if (/^mailto:/i.test(v) || /^tel:/i.test(v)) return v;
+    if (/^data:image\//i.test(v)) return v;
     return "https://" + v.replace(/^\/+/, "");
   }
 
@@ -73,6 +75,22 @@
     } catch {
       return false;
     }
+  }
+
+  function resolveImageUrl(url) {
+    const raw = String(url ?? "").trim();
+    if (!raw) return "";
+    if (/^data:image\/[a-zA-Z0-9.+-]+(;base64)?,/i.test(raw)) {
+      return raw;
+    }
+    if (/^(\/|\.\/|\.\.\/|blob:)/i.test(raw)) {
+      return raw;
+    }
+    const normalized = normalizeUrl(raw);
+    if (isValidHttpUrl(normalized)) {
+      return normalized;
+    }
+    return "";
   }
 
   function cleanPhone(value) {
@@ -199,6 +217,7 @@
       return false;
     }
   }
+
   // =========================
   // 6) جلب البيانات من Firestore
   // =========================
@@ -214,6 +233,7 @@
         body: String(data.body || ""),
         category: String(data.category || "عام").trim() || "عام",
         imageUrl: String(data.imageUrl || "").trim(),
+        urgent: Boolean(data.urgent),
         createdAt: data.createdAt || null
       });
     });
@@ -268,6 +288,7 @@
   // 7) العرض (Render)
   // =========================
   function renderUrgent(posts) {
+    if (!els.urgentText) return;
     if (!posts.length) {
       els.urgentText.textContent = "لا توجد أخبار حالياً.";
       return;
@@ -335,7 +356,7 @@
   }
 
   function createPostCard(post) {
-    const image = post.imageUrl && isValidHttpUrl(post.imageUrl) ? normalizeUrl(post.imageUrl) : "";
+    const image = resolveImageUrl(post && post.imageUrl);
     const dateText = formatDate(post.createdAt);
     const category = post.category || "عام";
     const safeTitle = escapeHTML(post.title);
@@ -344,14 +365,14 @@
     const safeDate = escapeHTML(dateText);
     const postLink = getPostLink(post.id);
 
-   const mediaHTML = image
-  ? `
-    <div class="card-media">
-      <img src="${escapeHTML(image)}" alt="${escapeHTML(safeTitle)}" loading="lazy" onerror="this.parentElement.style.display='none'">
-    </div>`
-  : "";
-   
-   return `
+    const mediaHTML = image
+      ? `
+        <div class="card-media">
+          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="const wrap=this.closest('.card-media'); if(wrap){wrap.remove();} else {this.remove();}">
+        </div>`
+      : "";
+
+    return `
       <article class="card post-card" id="post-${escapeHTML(post.id)}">
         ${mediaHTML}
         <div class="card-body">
@@ -395,7 +416,7 @@
   }
 
   function createAdCard(ad) {
-    const image = ad.imageUrl && isValidHttpUrl(ad.imageUrl) ? normalizeUrl(ad.imageUrl) : "";
+    const image = resolveImageUrl(ad && ad.imageUrl);
     const safeTitle = escapeHTML(ad.title);
     const safeDesc = escapeHTML(ad.description);
     const dateText = formatDate(ad.createdAt);
@@ -403,18 +424,10 @@
     const mediaHTML = image
       ? `
         <div class="card-media">
-          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="this.parentElement.classList.add('no-image'); this.remove(); this.parentElement.innerHTML='<svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot;><rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;2&quot;/><circle cx=&quot;8.5&quot; cy=&quot;8.5&quot; r=&quot;1.5&quot;/><path d=&quot;21 15l-5-5L5 21&quot;/></svg>';">
+          <img src="${escapeHTML(image)}" alt="${safeTitle}" loading="lazy" onerror="const wrap=this.closest('.card-media'); if(wrap){wrap.remove();} else {this.remove();}">
         </div>
       `
-      : `
-        <div class="card-media no-image" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-            <path d="M21 15l-5-5L5 21"></path>
-          </svg>
-        </div>
-      `;
+      : "";
 
     // أزرار التواصل (تظهر فقط حسب الحقول المتوفرة)
     const contactButtons = [];
@@ -551,6 +564,7 @@
       showToast(ok ? "تم نسخ الرابط." : "تعذر المشاركة.");
     }
   }
+
   // =========================
   // 9) حالات التحميل/الخطأ
   // =========================
@@ -570,7 +584,7 @@
   }
 
   function renderConfigError() {
-    els.urgentText.textContent = "يرجى ربط إعدادات Firebase في ملف app.js";
+    if (els.urgentText) els.urgentText.textContent = "يرجى ربط إعدادات Firebase في ملف app.js";
     els.postsGrid.innerHTML = "";
     els.emptyState.classList.remove("hidden");
     els.emptyState.textContent = "لم يتم ربط Firebase بعد. افتح ملف app.js وضع إعدادات مشروعك في FIREBASE_CONFIG.";
@@ -579,7 +593,7 @@
   }
 
   function renderLoadError() {
-    els.urgentText.textContent = "تعذر تحميل الأخبار حالياً.";
+    if (els.urgentText) els.urgentText.textContent = "تعذر تحميل الأخبار حالياً.";
     els.postsGrid.innerHTML = "";
     els.emptyState.classList.remove("hidden");
     els.emptyState.textContent = "حدث خطأ أثناء تحميل البيانات. تأكد من إعدادات Firebase والصلاحيات (القراءة مسموحة).";
@@ -688,6 +702,3 @@
     init();
   }
 })();
-
-
-
